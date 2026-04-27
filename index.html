@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#143642">
+  <meta name="description" content="Application de comptabilité de gestion avec comptes étudiants, fiches de cours, exercices ciblés et espace professeur.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>Cap Gestion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f4efe6;
+      --surface: #fffaf4;
+      --surface-strong: #ffffff;
+      --surface-muted: #efe4d5;
+      --line: #d9cbb7;
+      --line-strong: #b89c7a;
+      --text: #1c2a2f;
+      --muted: #6c6d68;
+      --brand: #c96f3b;
+      --brand-dark: #8a4a24;
+      --accent: #143642;
+      --accent-soft: #dce8eb;
+      --success: #2f7d4b;
+      --danger: #b0453d;
+      --warning: #c88a13;
+      --shadow: 0 18px 45px rgba(20, 54, 66, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+    html {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top left, rgba(201, 111, 59, 0.18), transparent 32%),
+        radial-gradient(circle at top right, rgba(20, 54, 66, 0.16), transparent 28%),
+        linear-gradient(180deg, #f5efe5 0%, #f1e7d9 100%);
+      color: var(--text);
+      font-family: "Aptos", "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    body { min-height: 100vh; }
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 0;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    .shell {
+      width: min(1200px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 32px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      background: rgba(255, 250, 244, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(184, 156, 122, 0.26);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      box-shadow: 0 12px 24px rgba(20, 54, 66, 0.16);
+    }
+    .brand-title {
+      font-family: "Bahnschrift", "Trebuchet MS", sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .btn, .btn-secondary, .btn-ghost, .btn-danger {
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .btn {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(201, 111, 59, 0.24);
+    }
+    .btn-secondary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-ghost {
+      background: var(--surface-strong);
+      border: 1px solid var(--line);
+      color: var(--accent);
+    }
+    .btn-danger {
+      background: #f5d8d5;
+      color: var(--danger);
+    }
+    .btn[disabled] {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .auth-wrap {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 22px;
+    }
+    .panel, .hero-card, .card, .chat-box, .course-view, .assignment-view {
+      background: rgba(255, 250, 244, 0.94);
+      border: 1px solid rgba(184, 156, 122, 0.3);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+    .hero-card {
+      overflow: hidden;
+      position: relative;
+      padding: 34px;
+      background:
+        linear-gradient(135deg, rgba(20, 54, 66, 0.97), rgba(30, 79, 90, 0.9)),
+        linear-gradient(180deg, rgba(201, 111, 59, 0.12), transparent 50%);
+      color: #eef5f6;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -60px -80px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 44px;
+      background: rgba(201, 111, 59, 0.18);
+      transform: rotate(24deg);
+    }
+    .hero-card h1 {
+      position: relative;
+      z-index: 1;
+      font-family: "Bahnschrift", "Trebuchet MS", sans-serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1.02;
+      margin-bottom: 14px;
+    }
+    .hero-card p {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      color: rgba(238, 245, 246, 0.84);
+      font-size: 1rem;
+    }
+    .hero-pills {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.9rem;
+    }
+    .panel {
+      padding: 28px;
+    }
+    .panel h2, .section-head h2 {
+      font-family: "Bahnschrift", "Trebuchet MS", sans-serif;
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+    .panel p, .section-head p {
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .tab-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    label {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-strong);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(201, 111, 59, 0.12);
+    }
+    .fine {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .error {
+      color: var(--danger);
+      font-size: 0.9rem;
+      min-height: 1.3em;
+    }
+    .success {
+      color: var(--success);
+      font-size: 0.9rem;
+      min-height: 1.3em;
+    }
+    .app-grid {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 96px;
+      padding: 20px;
+      background: rgba(255, 250, 244, 0.84);
+      border: 1px solid rgba(184, 156, 122, 0.3);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+    .student-card {
+      padding: 18px;
+      border-radius: 22px;
+      background: linear-gradient(140deg, rgba(201, 111, 59, 0.14), rgba(255, 255, 255, 0.86));
+      border: 1px solid rgba(201, 111, 59, 0.22);
+      margin-bottom: 16px;
+    }
+    .student-card h3 {
+      font-family: "Bahnschrift", "Trebuchet MS", sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: 5px;
+      color: var(--accent);
+    }
+    .student-card p { color: var(--muted); font-size: 0.92rem; }
+    .nav-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      font-weight: 700;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 14px 26px rgba(20, 54, 66, 0.18);
+    }
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .section {
+      display: none;
+      animation: rise .24s ease;
+    }
+    .section.active { display: block; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .stats-grid, .course-grid, .cards-grid, .formula-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .course-grid, .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .formula-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      padding: 20px;
+    }
+    .stat-value {
+      font-family: "Bahnschrift", "Trebuchet MS", sans-serif;
+      font-size: 2rem;
+      color: var(--accent);
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .muted { color: var(--muted); }
+    .course-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px;
+      cursor: pointer;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,250,244,0.95)),
+        radial-gradient(circle at top right, rgba(201,111,59,0.14), transparent 42%);
+    }
+    .course-card.active {
+      border-color: var(--brand);
+      box-shadow: 0 18px 36px rgba(201, 111, 59, 0.16);
+    }
+    .course-tag, .topic-tag, .small-tag {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .course-tag { background: var(--accent-soft); color: var(--accent); }
+    .topic-tag { background: #fbe6da; color: var(--brand-dark); }
+    .small-tag { background: var(--surface-muted); color: var(--muted); }
+    .course-card h3, .card h3, .assignment-view h3 {
+      font-family: "Bahnschrift", "Trebuchet MS", sans-serif;
+      font-size: 1.24rem;
+      color: var(--accent);
+    }
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    ul.clean li {
+      position: relative;
+      padding-left: 18px;
+      color: var(--text);
+    }
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--brand);
+    }
+    .course-view {
+      padding: 24px;
+    }
+    .formula-item, .message, .exercise-question, .student-row, .assignment-row, .weakness-chip {
+      border-radius: 18px;
+      border: 1px solid rgba(184, 156, 122, 0.26);
+      background: rgba(255,255,255,0.75);
+    }
+    .formula-item {
+      padding: 18px;
+    }
+    .formula-item strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    code.formula {
+      display: inline-block;
+      margin: 2px 0 10px;
+      font-family: "Consolas", monospace;
+      background: #f5ede4;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--brand-dark);
+    }
+    .course-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .media-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .media-embed {
+      width: 100%;
+      min-height: 260px;
+      border: 0;
+      border-radius: 18px;
+      background: #000;
+    }
+    .media-link, .diagram-step {
+      display: block;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(184, 156, 122, 0.26);
+      background: rgba(255,255,255,0.78);
+      text-decoration: none;
+    }
+    .diagram-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 14px;
+    }
+    .diagram-step {
+      width: auto;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .diagram-step.active {
+      border-color: var(--brand);
+      background: #fff2e8;
+      color: var(--brand-dark);
+    }
+    .diagram-panel {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(184, 156, 122, 0.26);
+      background: linear-gradient(180deg, rgba(238,245,246,0.86), rgba(255,250,244,0.95));
+    }
+    .error-board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .insight-card {
+      padding: 20px;
+      border-radius: 22px;
+      border: 1px solid rgba(184, 156, 122, 0.26);
+      background: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(244,239,230,0.96));
+    }
+    .heat-list, .priority-list, .course-path {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .heat-row, .priority-item, .path-node {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(184, 156, 122, 0.26);
+      background: rgba(255,255,255,0.74);
+    }
+    .heat-bar {
+      width: 100%;
+      height: 10px;
+      margin-top: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #eee4d6;
+    }
+    .heat-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #d27a44, #b0453d);
+    }
+    .resource-note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .error-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .error-item {
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(184, 156, 122, 0.26);
+      background: rgba(255,255,255,0.78);
+    }
+    .exercise-controls, .assignment-header, .chat-entry, .prof-toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: end;
+    }
+    .exercise-controls > div,
+    .chat-entry > div,
+    .prof-toolbar > div {
+      flex: 1 1 180px;
+    }
+    .assignment-view, .chat-box {
+      padding: 22px;
+    }
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .exercise-question {
+      padding: 18px;
+    }
+    .exercise-question h4 {
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+    .choice-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .choice-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-strong);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+    .choice-btn.correct { border-color: var(--success); background: #edf8f1; color: var(--success); }
+    .choice-btn.wrong { border-color: var(--danger); background: #fff0ef; color: var(--danger); }
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .answer-row input { flex: 1 1 180px; }
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #edf8f1; color: var(--success); border: 1px solid rgba(47, 125, 75, 0.24); }
+    .feedback.err { background: #fff0ef; color: var(--danger); border: 1px solid rgba(176, 69, 61, 0.24); }
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 460px;
+      overflow: auto;
+      padding-right: 4px;
+      margin-bottom: 16px;
+    }
+    .message {
+      padding: 16px;
+    }
+    .message.user {
+      background: #fff3e8;
+      border-color: rgba(201, 111, 59, 0.3);
+    }
+    .message.bot {
+      background: #eef5f6;
+      border-color: rgba(20, 54, 66, 0.16);
+    }
+    .message strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+    .chat-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .suggestion-btn {
+      padding: 9px 12px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .assignment-list, .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .assignment-row, .student-row {
+      padding: 18px;
+    }
+    .assignment-row.done {
+      border-color: rgba(47, 125, 75, 0.32);
+      background: #f3fbf5;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #ebe3d8;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .progress-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), #e5a874);
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .weaknesses {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .weakness-chip {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: var(--danger);
+      background: #fff4f2;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 54, 66, 0.45);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      width: min(560px, 100%);
+      background: var(--surface);
+      border: 1px solid rgba(184, 156, 122, 0.3);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+    .prof-shell {
+      position: fixed;
+      inset: 18px;
+      display: none;
+      z-index: 45;
+      background:
+        linear-gradient(180deg, rgba(244, 239, 230, 0.97), rgba(241, 231, 217, 0.97));
+      border-radius: 32px;
+      border: 1px solid rgba(184, 156, 122, 0.35);
+      box-shadow: var(--shadow);
+      overflow: auto;
+      padding: 24px;
+    }
+    .prof-shell.show { display: block; }
+    .prof-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .notice {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #fff5e6;
+      border: 1px solid rgba(200, 138, 19, 0.24);
+      color: #8a5d0b;
+    }
+    .empty {
+      padding: 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    @media (max-width: 980px) {
+      .auth-wrap, .app-grid, .split, .stats-grid, .course-grid, .cards-grid, .formula-grid, .error-board {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+      .shell {
+        width: min(100vw, calc(100vw - 18px));
+      }
+      .topbar {
+        border-radius: 20px;
+      }
+    }
+    @media (max-width: 640px) {
+      .hero-card, .panel, .card, .course-view, .assignment-view, .chat-box {
+        border-radius: 22px;
+      }
+      .topbar {
+        padding: 12px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .section-head {
+        margin-bottom: 12px;
+      }
+      .hero-card {
+        padding: 24px;
+      }
+      .media-embed {
+        min-height: 210px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/logo.svg" alt="Cap Gestion">
+        <div>
+          <div class="brand-title">Cap Gestion</div>
+          <div class="brand-sub">Cours, exos ciblés, suivi étudiant et version installable</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="badge" id="session-badge">Mode visiteur</span>
+        <button class="btn-ghost" id="install-btn" style="display:none">Installer l'app</button>
+        <button class="btn-ghost" id="prof-open-btn">Espace prof</button>
+        <button class="btn-danger" id="logout-btn" style="display:none">Se déconnecter</button>
+      </div>
+    </header>
+
+    <div id="auth-root" class="auth-wrap"></div>
+    <div id="app-root" style="display:none"></div>
+  </div>
+
+  <div class="overlay" id="prof-login-overlay">
+    <div class="modal">
+      <h2 style="margin-bottom:8px">Connexion professeur</h2>
+      <p class="muted" style="margin-bottom:18px">Accède au suivi des profils, aux lacunes détectées et à l'envoi d'exercices ciblés.</p>
+      <div class="stack">
+        <div>
+          <label for="prof-code-input">Code d'accès</label>
+          <input id="prof-code-input" type="password" placeholder="Code professeur">
+        </div>
+        <div class="error" id="prof-login-error"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end">
+          <button class="btn-ghost" id="close-prof-login">Annuler</button>
+          <button class="btn-secondary" id="confirm-prof-login">Ouvrir le tableau prof</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prof-shell" id="prof-shell"></div>
+  <input id="backup-import-input" type="file" accept="application/json,.json" style="display:none">
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+
+    const STORE_KEY = "cap_gestion_store_v1";
+    const SESSION_KEY = "cap_gestion_session_v1";
+    const FIREBASE_CONFIG = {
+      apiKey: "A_REMPLIR",
+      authDomain: "A_REMPLIR",
+      projectId: "A_REMPLIR",
+      storageBucket: "A_REMPLIR",
+      messagingSenderId: "A_REMPLIR",
+      appId: "A_REMPLIR"
+    };
+    const REMOTE_STATE_COLLECTION = "capGestion";
+    const REMOTE_STATE_DOCUMENT = "sharedState";
+    const PROF_CODE = "prof2026";
+    const COURSE_LIBRARY = [
+      {
+        id: "charges",
+        title: "Cours 1",
+        shortTitle: "Charges fixes et variables",
+        level: "Fondations",
+        studentGoal: "Savoir classer les charges et comprendre l'impact d'une variation d'activité.",
+        summary: [
+          "Une charge fixe reste globalement stable à court terme, même si l'activité varie dans une zone normale.",
+          "Une charge variable évolue avec le volume produit ou vendu : plus l'activité monte, plus elle augmente.",
+          "Le bon classement sert de base aux calculs de marge, de seuil de rentabilité et aux décisions de gestion."
+        ],
+        formulas: [
+          { label: "Coût variable total", formula: "CV total = CV unitaire x quantité", tip: "On part toujours d'un lien clair avec le volume." },
+          { label: "Coût total", formula: "Coût total = Charges fixes + Charges variables", tip: "Utile pour visualiser l'effet du volume sur la structure de coût." },
+          { label: "Marge unitaire simple", formula: "Marge unitaire = Prix de vente unitaire - Coût variable unitaire", tip: "Cette marge finance d'abord les charges fixes." }
+        ],
+        watchouts: [
+          "Une charge peut être fixe à court terme et variable à long terme.",
+          "Certaines charges sont mixtes : il faut alors les décomposer.",
+          "Le lien avec le volume est plus important que l'intitulé comptable."
+        ],
+        keywords: ["charges fixes", "charges variables", "classification", "volume", "activité", "coût total"],
+        faq: [
+          {
+            keywords: ["difference", "fixe", "variable"],
+            answer: "Une charge fixe ne varie pas immédiatement avec l'activité, alors qu'une charge variable suit le niveau de production ou de vente. Pour trancher, pose-toi la question : si le volume baisse fortement demain, la charge baisse-t-elle aussi ?"
+          }
+        ],
+        notions: [
+          "Charge fixe, variable et mixte",
+          "Lien avec le volume d'activite",
+          "Impact sur le cout total"
+        ]
+      },
+      {
+        id: "mscv",
+        title: "Cours 2",
+        shortTitle: "MSCV et résultat différentiel",
+        level: "Calcul",
+        studentGoal: "Calculer la marge sur coûts variables et relier les indicateurs au résultat.",
+        summary: [
+          "La MSCV mesure ce qu'il reste du chiffre d'affaires après couverture des charges variables.",
+          "Le taux de MSCV indique la part du chiffre d'affaires qui contribue à absorber les charges fixes.",
+          "Le résultat différentiel se lit comme une logique : activité -> marge -> couverture des charges fixes -> résultat."
+        ],
+        formulas: [
+          { label: "Marge sur coûts variables", formula: "MSCV = Chiffre d'affaires - Charges variables", tip: "C'est la base de presque toutes les décisions de court terme." },
+          { label: "Taux de MSCV", formula: "Taux MSCV = MSCV / Chiffre d'affaires", tip: "À convertir en pourcentage pour l'interprétation." },
+          { label: "Résultat", formula: "Résultat = MSCV - Charges fixes", tip: "Si le résultat est négatif, la marge ne couvre pas encore les charges fixes." }
+        ],
+        watchouts: [
+          "Ne jamais soustraire les charges fixes avant d'avoir trouvé la MSCV.",
+          "Le taux de MSCV se base sur le chiffre d'affaires, pas sur le coût total.",
+          "Quand plusieurs produits existent, il faut rester attentif au mix."
+        ],
+        keywords: ["mscv", "marge", "charges variables", "charges fixes", "resultat", "taux de marge"],
+        faq: [
+          {
+            keywords: ["mscv", "sert", "quoi"],
+            answer: "La MSCV sert à mesurer la marge disponible pour couvrir les charges fixes et dégager un résultat. C'est l'indicateur clé pour piloter une décision de court terme."
+          }
+        ],
+        notions: [
+          "Passage chiffre d'affaires -> charges variables -> MSCV",
+          "Lecture du taux de MSCV",
+          "Lien direct avec le resultat"
+        ]
+      },
+      {
+        id: "seuil",
+        title: "Cours 3",
+        shortTitle: "Seuil de rentabilité et point mort",
+        level: "Pilotage",
+        studentGoal: "Identifier à partir de quel niveau d'activité l'entreprise couvre ses charges fixes.",
+        summary: [
+          "Le seuil de rentabilité est le chiffre d'affaires à atteindre pour obtenir un résultat nul.",
+          "Le point mort traduit ce seuil en nombre de jours ou de mois d'activité.",
+          "Plus le taux de MSCV est élevé, plus le seuil de rentabilité est facile à atteindre."
+        ],
+        formulas: [
+          { label: "Seuil de rentabilité", formula: "SR = Charges fixes / Taux MSCV", tip: "Le taux MSCV doit être utilisé en valeur décimale." },
+          { label: "Seuil en quantité", formula: "SRQ = Charges fixes / MSCV unitaire", tip: "Pratique pour un produit unique." },
+          { label: "Point mort", formula: "Point mort = (SR / CA annuel) x 360 jours", tip: "On peut adapter à 365 jours selon la consigne." }
+        ],
+        watchouts: [
+          "Le point mort dépend de l'hypothèse de répartition régulière du CA dans le temps.",
+          "Ne pas confondre seuil en euros et seuil en quantités.",
+          "Le seuil n'a de sens que si la structure de coût reste stable dans la zone étudiée."
+        ],
+        keywords: ["seuil de rentabilite", "point mort", "sr", "jours", "resultat nul", "marge"],
+        faq: [
+          {
+            keywords: ["point mort", "difference", "seuil"],
+            answer: "Le seuil de rentabilité est un montant ou une quantité à atteindre. Le point mort traduit ce même seuil en date ou en nombre de jours."
+          }
+        ],
+        notions: [
+          "Seuil en valeur et en quantite",
+          "Point mort dans le temps",
+          "Influence du taux de MSCV"
+        ]
+      },
+      {
+        id: "decisions",
+        title: "Cours 4",
+        shortTitle: "Coûts et décisions",
+        level: "Décision",
+        studentGoal: "Comparer des scénarios et choisir l'option qui améliore le plus le résultat.",
+        summary: [
+          "Les coûts pertinents sont ceux qui changent selon la décision étudiée.",
+          "Une bonne décision compare plusieurs scénarios sur des bases identiques : volumes, prix, charges variables, charges fixes spécifiques.",
+          "On ne choisit pas une option seulement parce qu'elle augmente le chiffre d'affaires : on regarde son effet sur la marge et le résultat."
+        ],
+        formulas: [
+          { label: "Gain incrémental", formula: "Gain = Résultat scénario B - Résultat scénario A", tip: "On raisonne en écart pour isoler l'effet réel de la décision." },
+          { label: "MSCV scenario", formula: "MSCV scénario = CA scénario - CV scénario", tip: "Chaque option doit être recalculée entièrement." },
+          { label: "Décision optimale", formula: "Choisir l'option au résultat le plus élevé", tip: "À compléter avec une lecture des risques et contraintes." }
+        ],
+        watchouts: [
+          "Les coûts déjà engagés ne sont pas pertinents pour une décision future.",
+          "Une option rentable sur le papier peut être limitée par la capacité ou par les hypothèses retenues.",
+          "Les notions hors cours peuvent servir d'extension : mix-produit, contrainte de capacité, pression sur les prix."
+        ],
+        keywords: ["decision", "scenario", "comparaison", "option", "gain incremental", "cout pertinent"],
+        faq: [
+          {
+            keywords: ["cout", "pertinent"],
+            answer: "Un coût pertinent est un coût qui change selon l'option choisie. S'il reste identique quel que soit le scénario, il n'aide pas à décider."
+          }
+        ],
+        notions: [
+          "Couts pertinents",
+          "Comparaison de scenarios",
+          "Effet d'une option sur la marge et le resultat"
+        ]
+      }
+    ];
+
+    const EXTENSION_NOTIONS = [
+      { id: "none", label: "Rester sur le cours", detail: "Aucun ecart : exos strictement alignes sur les notions." },
+      { id: "mixed", label: "Charges mixtes", detail: "Affiner la lecture entre fixe, variable et mixte." },
+      { id: "rate", label: "Taux de MSCV", detail: "Mettre l'accent sur le passage marge -> taux -> interpretation." },
+      { id: "quantity", label: "Seuil en quantite", detail: "Travailler le seuil en unites et pas seulement en euros." },
+      { id: "relevant", label: "Couts pertinents", detail: "Relier le calcul a la bonne decision." },
+      { id: "scenario", label: "Comparaison de scenarios", detail: "Comparer plusieurs options avec la meme methode." }
+    ];
+
+    Object.assign(COURSE_LIBRARY.find((course) => course.id === "charges"), {
+      videos: [
+        { label: "Charges fixes VS charges variables - KPulse", type: "link", url: "https://www.kpulse.fr/videos/charges-fixes-vs-charges-variables", why: "Une capsule tres courte pour poser les definitions avant les exercices." },
+        { label: "Les charges fixes et variables - YouTube", type: "embed", url: "https://www.youtube.com/watch?v=TYkTp1BqLCo", embedUrl: "https://www.youtube.com/embed/TYkTp1BqLCo", why: "Une explication simple qui aide a distinguer le tri des charges." }
+      ],
+      diagram: {
+        title: "Schema cause-effet",
+        steps: [
+          { label: "1", title: "Variation d'activite", text: "Le volume produit ou vendu monte ou baisse.", effect: "On teste alors si une charge suit vraiment ce mouvement." },
+          { label: "2", title: "Classement", text: "Si la charge varie avec le volume, elle est variable. Si elle reste stable a court terme, elle est fixe. Si elle combine les deux, elle est mixte.", effect: "Le tri devient fiable pour les calculs suivants." },
+          { label: "3", title: "Impact sur le cout total", text: "Quand l'activite augmente, la part variable fait monter le cout total alors que la part fixe se repartit.", effect: "On comprend mieux pourquoi la structure des charges change la rentabilite." },
+          { label: "4", title: "Lien avec le cours", text: "Le bon classement prepare la MSCV, le seuil de rentabilite et les choix de gestion.", effect: "Une erreur de tri au debut fausse toute la suite." }
+        ]
+      }
+    });
+
+    Object.assign(COURSE_LIBRARY.find((course) => course.id === "mscv"), {
+      videos: [
+        { label: "Marge sur couts variables - cas SURF", type: "embed", url: "https://www.youtube.com/watch?v=YC3Qhze_MSI", embedUrl: "https://www.youtube.com/embed/YC3Qhze_MSI", why: "Une mise en pratique utile pour passer du calcul a l'interpretation." }
+      ],
+      diagram: {
+        title: "Schema cause-effet",
+        steps: [
+          { label: "1", title: "Chiffre d'affaires", text: "L'entreprise encaisse un certain niveau de ventes.", effect: "Ce montant seul ne dit pas encore si l'activite est rentable." },
+          { label: "2", title: "Charges variables", text: "On retire ce qui varie avec le volume.", effect: "On obtient la MSCV, c'est la contribution de l'activite." },
+          { label: "3", title: "Taux de MSCV", text: "On rapporte ensuite la MSCV au chiffre d'affaires.", effect: "Le taux montre quelle part de chaque euro vendu aide a couvrir les charges fixes." },
+          { label: "4", title: "Charges fixes", text: "La MSCV sert ensuite a absorber les charges fixes.", effect: "Si elle depasse les charges fixes, le resultat devient positif." }
+        ]
+      }
+    });
+
+    Object.assign(COURSE_LIBRARY.find((course) => course.id === "seuil"), {
+      videos: [
+        { label: "Seuil de rentabilite et point mort - Cherif Touahri", type: "embed", url: "https://www.youtube.com/watch?v=N3zHCc1I7h8", embedUrl: "https://www.youtube.com/embed/N3zHCc1I7h8", why: "Un cas pratique detaille pour relier seuil, point mort et interpretation." },
+        { label: "TOUT sur le Seuil de Rentabilite - L'Economie-Gestion Simplement", type: "embed", url: "https://www.youtube.com/watch?v=i0r0EFegcYM", embedUrl: "https://www.youtube.com/embed/i0r0EFegcYM", why: "Une ressource plus complete pour les eleves qui veulent aller jusqu'au graphique et a la marge de securite." }
+      ],
+      diagram: {
+        title: "Schema cause-effet",
+        steps: [
+          { label: "1", title: "Charges fixes", text: "Les charges fixes posent le niveau minimal a couvrir.", effect: "Plus elles montent, plus le seuil se deplace vers le haut." },
+          { label: "2", title: "Taux de MSCV", text: "Le taux de MSCV mesure la vitesse a laquelle le CA couvre les charges fixes.", effect: "Un meilleur taux fait baisser le seuil." },
+          { label: "3", title: "Seuil en valeur ou quantite", text: "Selon la consigne, on exprime l'equilibre en euros ou en unites.", effect: "L'eleve comprend qu'il s'agit du meme raisonnement sous deux formes." },
+          { label: "4", title: "Temps", text: "Le seuil converti dans le calendrier donne le point mort.", effect: "On visualise quand l'entreprise commence a gagner de l'argent." }
+        ]
+      }
+    });
+
+    Object.assign(COURSE_LIBRARY.find((course) => course.id === "decisions"), {
+      videos: [
+        { label: "Rester sur le cours : comparaison de scenarios guidee", type: "link", url: "https://www.editions-acala.fr/compte-de-resultat-differentiel-calcul-de-la-marge-sur-couts-variables-et-decisions-de-pilotage/", why: "Un support ecrit utile pour prolonger la logique du resultat differentiel sans sortir du cours." }
+      ],
+      watchouts: [
+        "Les couts deja engages ne sont pas pertinents pour une decision future.",
+        "Une option rentable sur le papier doit etre comparee avec la meme methode de calcul que les autres.",
+        "On reste sur les notions du cours : couts pertinents, comparaison de scenarios, effet sur la marge et le resultat."
+      ],
+      diagram: {
+        title: "Schema cause-effet",
+        steps: [
+          { label: "1", title: "Scenario A / B", text: "Chaque option modifie prix, volumes ou couts pertinents.", effect: "Il faut recalculer les deux scenarii sans melanger les hypotheses." },
+          { label: "2", title: "MSCV", text: "On regarde l'effet de chaque option sur la marge sur couts variables.", effect: "La meilleure option n'est pas toujours celle qui vend le plus." },
+          { label: "3", title: "Resultat final", text: "On retire les charges fixes specifiques si besoin.", effect: "La decision retenue est celle qui donne le meilleur resultat comparable." },
+          { label: "4", title: "Choix justifie", text: "On explique pourquoi certains couts comptent et d'autres non.", effect: "L'eleve passe du calcul brut a une vraie decision argumentee." }
+        ]
+      }
+    });
+
+    const diagramState = {};
+
+    const CHAT_SUGGESTIONS = [
+      "Explique-moi la différence entre charge fixe et charge variable.",
+      "Comment calculer la MSCV étape par étape ?",
+      "À quoi sert le point mort ?",
+      "Donne-moi une méthode pour comparer deux scénarios de décision."
+    ];
+
+    const state = loadState();
+    let currentAuthTab = "login";
+    let currentSection = "home";
+    let selectedCourseId = COURSE_LIBRARY[0].id;
+    let currentExerciseSet = null;
+    let currentAssignmentExercise = null;
+    let deferredPrompt = null;
+    let selectedStudentId = null;
+    let lastInteractionAt = Date.now();
+    let firebaseDb = null;
+    let remoteUnsubscribe = null;
+    let remoteSaveTimer = null;
+    let persistenceMode = "local";
+    let persistenceLabel = "Mode local";
+
+    function loadState() {
+      const fallback = {
+        students: {},
+        attempts: [],
+        chatHistory: [],
+        selfExercises: {},
+        studyLog: {},
+        session: { role: "guest", studentId: null, prof: false }
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        const merged = saved ? { ...fallback, ...saved } : fallback;
+        merged.students = merged.students || {};
+        merged.attempts = merged.attempts || [];
+        merged.chatHistory = merged.chatHistory || [];
+        merged.selfExercises = merged.selfExercises || {};
+        merged.studyLog = merged.studyLog || {};
+        const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        merged.session = session || merged.session || fallback.session;
+        return merged;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function buildPersistedState() {
+      return {
+        students: state.students,
+        attempts: state.attempts,
+        chatHistory: state.chatHistory,
+        selfExercises: state.selfExercises,
+        studyLog: state.studyLog
+      };
+    }
+
+    function applyPersistedState(saved) {
+      const fallback = {
+        students: {},
+        attempts: [],
+        chatHistory: [],
+        selfExercises: {},
+        studyLog: {}
+      };
+      const merged = saved ? { ...fallback, ...saved } : fallback;
+      state.students = merged.students || {};
+      state.attempts = merged.attempts || [];
+      state.chatHistory = merged.chatHistory || [];
+      state.selfExercises = merged.selfExercises || {};
+      state.studyLog = merged.studyLog || {};
+      Object.values(state.students).forEach(ensureStudentDefaults);
+    }
+
+    function saveLocalStateOnly() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(buildPersistedState()));
+      localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
+    }
+
+    function saveState() {
+      saveLocalStateOnly();
+      scheduleRemoteSave();
+    }
+
+    function hasFirebaseConfig() {
+      return !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId
+        && !Object.values(FIREBASE_CONFIG).some((value) => String(value).includes("A_REMPLIR")));
+    }
+
+    function remoteStateRef() {
+      return doc(firebaseDb, REMOTE_STATE_COLLECTION, REMOTE_STATE_DOCUMENT);
+    }
+
+    function scheduleRemoteSave() {
+      if (!firebaseDb) return;
+      window.clearTimeout(remoteSaveTimer);
+      remoteSaveTimer = window.setTimeout(() => {
+        pushRemoteState().catch(() => {});
+      }, 350);
+    }
+
+    async function pushRemoteState() {
+      if (!firebaseDb) return;
+      await setDoc(remoteStateRef(), {
+        ...buildPersistedState(),
+        schemaVersion: 1,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
+    async function initializeFirebasePersistence() {
+      if (!hasFirebaseConfig()) {
+        persistenceMode = "local";
+        persistenceLabel = "Mode local";
+        render();
+        return;
+      }
+      try {
+        const firebaseApp = initializeApp(FIREBASE_CONFIG);
+        firebaseDb = getFirestore(firebaseApp);
+        persistenceMode = "firebase";
+        persistenceLabel = "Firebase partagé";
+        const snapshot = await getDoc(remoteStateRef());
+        if (snapshot.exists()) {
+          applyPersistedState(snapshot.data());
+          saveLocalStateOnly();
+          render();
+        } else {
+          await pushRemoteState();
+        }
+        remoteUnsubscribe = onSnapshot(remoteStateRef(), (docSnapshot) => {
+          if (!docSnapshot.exists()) return;
+          applyPersistedState(docSnapshot.data());
+          saveLocalStateOnly();
+          render();
+        }, () => {
+          persistenceMode = "local";
+          persistenceLabel = "Firebase indisponible";
+          render();
+        });
+      } catch (error) {
+        console.error("Firebase init error", error);
+        persistenceMode = "local";
+        persistenceLabel = "Firebase indisponible";
+        render();
+      }
+    }
+
+    function buildBackupPayload() {
+      return {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        app: "Cap Gestion",
+        data: {
+          students: state.students,
+          attempts: state.attempts,
+          chatHistory: state.chatHistory,
+          selfExercises: state.selfExercises,
+          studyLog: state.studyLog
+        }
+      };
+    }
+
+    function exportBackupData() {
+      const payload = buildBackupPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cap-gestion-sauvegarde.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openBackupImport() {
+      const input = document.getElementById("backup-import-input");
+      if (!input) return;
+      input.value = "";
+      input.click();
+    }
+
+    async function importBackupData(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const imported = parsed?.data || parsed;
+        if (!imported || typeof imported !== "object") throw new Error("invalid");
+        state.students = imported.students || {};
+        state.attempts = imported.attempts || [];
+        state.chatHistory = imported.chatHistory || [];
+        state.selfExercises = imported.selfExercises || {};
+        state.studyLog = imported.studyLog || {};
+        Object.values(state.students).forEach(ensureStudentDefaults);
+        state.session = { role: "guest", studentId: null, prof: false };
+        saveState();
+        selectedStudentId = Object.keys(state.students)[0] || null;
+        render();
+        alert("Sauvegarde importee. Les comptes et progressions sont maintenant disponibles sur cet appareil.");
+      } catch (error) {
+        alert("Import impossible. Verifie que tu as bien choisi un fichier de sauvegarde JSON de Cap Gestion.");
+      }
+    }
+
+    function uid(prefix) {
+      return prefix + "_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
+    async function hashText(value) {
+      const bytes = new TextEncoder().encode(value);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function currentStudent() {
+      const student = state.session.studentId ? state.students[state.session.studentId] : null;
+      if (student) ensureStudentDefaults(student);
+      return student;
+    }
+
+    function ensureStudentDefaults(student) {
+      if (!student.dailyGoalMinutes) student.dailyGoalMinutes = 20;
+      if (!student.assignments) student.assignments = [];
+      if (!state.studyLog[student.id]) state.studyLog[student.id] = {};
+    }
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function todayMinutes(studentId) {
+      return state.studyLog[studentId]?.[todayKey()] || 0;
+    }
+
+    function addStudyMinute() {
+      const student = currentStudent();
+      if (!student) return;
+      ensureStudentDefaults(student);
+      const key = todayKey();
+      state.studyLog[student.id][key] = (state.studyLog[student.id][key] || 0) + 1;
+      saveState();
+    }
+
+    function studentAssignments(student) {
+      return (student?.assignments || []).sort((a, b) => b.createdAt - a.createdAt);
+    }
+
+    function studentAttempts(studentId) {
+      return state.attempts.filter((attempt) => attempt.studentId === studentId);
+    }
+
+    function topicLabel(topicId) {
+      return COURSE_LIBRARY.find((course) => course.id === topicId)?.shortTitle || topicId;
+    }
+
+    function topicWeaknesses(studentId) {
+      const topicStats = {};
+      for (const course of COURSE_LIBRARY) {
+        topicStats[course.id] = { total: 0, errors: 0 };
+      }
+      studentAttempts(studentId).forEach((attempt) => {
+        if (!topicStats[attempt.topicId]) topicStats[attempt.topicId] = { total: 0, errors: 0 };
+        topicStats[attempt.topicId].total += 1;
+        if (!attempt.correct) topicStats[attempt.topicId].errors += 1;
+      });
+      return Object.entries(topicStats)
+        .map(([topicId, stats]) => {
+          const errorRate = stats.total ? stats.errors / stats.total : 0;
+          return { topicId, total: stats.total, errors: stats.errors, errorRate };
+        })
+        .sort((a, b) => b.errorRate - a.errorRate || a.total - b.total);
+    }
+
+    function studentSummary(studentId) {
+      const attempts = studentAttempts(studentId);
+      const total = attempts.length;
+      const correct = attempts.filter((item) => item.correct).length;
+      const completion = total ? Math.round((correct / total) * 100) : 0;
+      const assignments = studentAssignments(state.students[studentId]);
+      const completedAssignments = assignments.filter((item) => item.status === "done").length;
+      return {
+        total,
+        correct,
+        completion,
+        assignmentsCount: assignments.length,
+        completedAssignments
+      };
+    }
+
+    function render() {
+      renderHeader();
+      renderAuth();
+      renderApp();
+      renderProfessorShell();
+    }
+
+    function renderHeader() {
+      const badge = document.getElementById("session-badge");
+      const logoutBtn = document.getElementById("logout-btn");
+      const installBtn = document.getElementById("install-btn");
+      if (state.session.studentId) {
+        const student = currentStudent();
+        badge.textContent = student ? "Étudiant : " + student.name : "Étudiant connecté";
+        logoutBtn.style.display = "";
+      } else {
+        badge.textContent = state.session.prof ? "Mode professeur" : "Mode visiteur";
+        logoutBtn.style.display = "none";
+      }
+      installBtn.style.display = deferredPrompt ? "" : "none";
+    }
+
+    function renderAuth() {
+      const authRoot = document.getElementById("auth-root");
+      const appRoot = document.getElementById("app-root");
+      if (state.session.studentId) {
+        authRoot.style.display = "none";
+        appRoot.style.display = "";
+        return;
+      }
+      appRoot.style.display = "none";
+      authRoot.style.display = "grid";
+      authRoot.innerHTML = `
+        <section class="hero-card">
+          <span class="course-tag">Application élève + prof</span>
+          <h1>Réviser les coûts et les décisions avec une vraie continuité de session.</h1>
+          <p>Chaque étudiant crée son compte une seule fois, retrouve son espace plus tard, consulte ses fiches de cours, discute avec un chatbot pédagogique et reçoit des exercices ciblés depuis l'espace prof.</p>
+          <div class="hero-pills">
+            <span class="pill">4 cours intégrés</span>
+            <span class="pill">Résumés + formules</span>
+            <span class="pill">Chatbot local</span>
+            <span class="pill">Exercices par lacunes</span>
+            <span class="pill">Installable sur ordi et téléphone</span>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Connexion étudiant</h2>
+          <p>Crée ton compte la première fois, puis reconnecte-toi plus tard pour reprendre là où tu t'es arrêté.</p>
+          <div class="tab-row">
+            <button class="tab-btn ${currentAuthTab === "login" ? "active" : ""}" onclick="setAuthTab('login')">Se connecter</button>
+            <button class="tab-btn ${currentAuthTab === "register" ? "active" : ""}" onclick="setAuthTab('register')">Créer un compte</button>
+          </div>
+          ${currentAuthTab === "login" ? renderLoginForm() : renderRegisterForm()}
+        </section>
+      `;
+    }
+
+    function renderLoginForm() {
+      return `
+        <div class="stack">
+          <div>
+            <label for="login-email">Email ou identifiant</label>
+            <input id="login-email" type="text" placeholder="exemple@etudiant.fr">
+          </div>
+          <div>
+            <label for="login-password">Mot de passe</label>
+            <input id="login-password" type="password" placeholder="Ton mot de passe">
+          </div>
+          <div class="error" id="login-error"></div>
+          <button class="btn" onclick="loginStudent()">Entrer dans mon espace</button>
+          <div class="fine">Astuce : les comptes restent enregistrés dans l'application sur cet appareil.</div>
+        </div>
+      `;
+    }
+
+    function renderRegisterForm() {
+      return `
+        <div class="stack">
+          <div>
+            <label for="register-name">Nom complet</label>
+            <input id="register-name" type="text" placeholder="Prénom Nom">
+          </div>
+          <div>
+            <label for="register-email">Email ou identifiant</label>
+            <input id="register-email" type="text" placeholder="exemple@etudiant.fr">
+          </div>
+          <div>
+            <label for="register-password">Mot de passe</label>
+            <input id="register-password" type="password" placeholder="Choisis un mot de passe">
+          </div>
+          <div class="error" id="register-error"></div>
+          <div class="success" id="register-success"></div>
+          <button class="btn" onclick="registerStudent()">Créer mon compte</button>
+          <div class="fine">Le mot de passe est stocké localement sous forme hachée pour éviter de le garder en clair.</div>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      if (!state.session.studentId) return;
+      const student = currentStudent();
+      if (!student) {
+        state.session = { role: "guest", studentId: null, prof: false };
+        saveState();
+        render();
+        return;
+      }
+      const summary = studentSummary(student.id);
+      const appRoot = document.getElementById("app-root");
+      appRoot.innerHTML = `
+        <div class="app-grid">
+          <aside class="sidebar">
+            <div class="student-card">
+              <span class="small-tag">Compte actif</span>
+              <h3>${escapeHtml(student.name)}</h3>
+              <p>${escapeHtml(student.email)}</p>
+              <p style="margin-top:10px">Dernière connexion : ${formatDate(student.lastLoginAt)}</p>
+            </div>
+            <div class="nav-col">
+              ${renderNavButton("home", "Vue d'ensemble")}
+              ${renderNavButton("courses", "Cours et fiches")}
+              ${renderNavButton("exercises", "Créer un exercice")}
+              ${renderNavButton("assignments", "Mes exercices à faire")}
+              ${renderNavButton("chat", "Chatbot du cours")}
+              ${renderNavButton("profile", "Profil et lacunes")}
+            </div>
+          </aside>
+          <main class="main">
+            <section class="section ${currentSection === "home" ? "active" : ""}" id="section-home">
+              <div class="section-head">
+                <div>
+                  <h2>Ta progression</h2>
+                  <p>On centralise ici les cours, les exercices libres et ceux envoyés en fonction de tes lacunes.</p>
+                </div>
+                <span class="topic-tag">Continuité de session activée</span>
+              </div>
+              <div class="stats-grid">
+                <div class="card">
+                  <div class="stat-label">Tentatives</div>
+                  <div class="stat-value">${summary.total}</div>
+                </div>
+                <div class="card">
+                  <div class="stat-label">Réussite</div>
+                  <div class="stat-value">${summary.completion}%</div>
+                </div>
+                <div class="card">
+                  <div class="stat-label">Travail aujourd'hui</div>
+                  <div class="stat-value">${todayMinutes(student.id)} / ${student.dailyGoalMinutes} min</div>
+                </div>
+                <div class="card">
+                  <div class="stat-label">Devoirs reçus</div>
+                  <div class="stat-value">${summary.assignmentsCount}</div>
+                </div>
+              </div>
+              <div class="cards-grid" style="margin-top:18px">
+                <div class="card">
+                  <h3>Cours à revoir en priorité</h3>
+                  ${renderWeaknessPreview(student.id)}
+                </div>
+                <div class="card">
+                  <h3>Prochaine action utile</h3>
+                  <p class="muted">${buildNextStepMessage(student)}</p>
+                  <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap">
+                    <button class="btn-secondary" onclick="setSection('assignments')">Voir mes devoirs</button>
+                    <button class="btn-ghost" onclick="setSection('courses')">Réviser mes fiches</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section ${currentSection === "courses" ? "active" : ""}" id="section-courses">
+              <div class="section-head">
+                <div>
+                  <h2>Interface cours</h2>
+                  <p>Les 4 parties sont transformées en fiches de révision claires avec résumés, notions clés et formules.</p>
+                </div>
+                <span class="topic-tag">Fiches + formules</span>
+              </div>
+              <div class="course-grid">
+                ${COURSE_LIBRARY.map(renderCourseCard).join("")}
+              </div>
+              <div class="course-view" style="margin-top:18px">
+                ${renderCourseDetail(selectedCourseId)}
+              </div>
+            </section>
+
+            <section class="section ${currentSection === "exercises" ? "active" : ""}" id="section-exercises">
+              <div class="section-head">
+                <div>
+                  <h2>Création d'exercices</h2>
+                  <p>Les exercices restent maintenant strictement appuyes sur le cours, avec seulement des angles de reprise internes aux notions vues.</p>
+                </div>
+                <span class="topic-tag">Exos adaptatifs</span>
+              </div>
+              <div class="assignment-view">
+                <div class="exercise-controls">
+                  <div>
+                    <label for="exercise-topic">Cours principal</label>
+                    <select id="exercise-topic">${COURSE_LIBRARY.map((course) => `<option value="${course.id}" ${currentExerciseSet?.topicId === course.id ? "selected" : ""}>${course.shortTitle}</option>`).join("")}</select>
+                  </div>
+                  <div>
+                    <label for="exercise-extension">Angle de reprise du cours</label>
+                    <select id="exercise-extension">${EXTENSION_NOTIONS.map((item) => `<option value="${item.id}">${item.label}</option>`).join("")}</select>
+                  </div>
+                  <div>
+                    <button class="btn" style="width:100%" onclick="createSelfExercise()">Générer un exercice</button>
+                  </div>
+                </div>
+                <p class="fine" style="margin-top:12px">Les variantes d'exercices restent dans le perimetre du cours : on renforce une notion et on change l'angle de reprise sans sortir des contenus vus en classe.</p>
+                <div id="self-exercise-root">${renderCurrentExercise()}</div>
+              </div>
+            </section>
+
+            <section class="section ${currentSection === "assignments" ? "active" : ""}" id="section-assignments">
+              <div class="section-head">
+                <div>
+                  <h2>Mes exercices à faire</h2>
+                  <p>Les envois de l'enseignant arrivent ici, avec des exos construits à partir des lacunes observées.</p>
+                </div>
+                <span class="topic-tag">Ciblé par profil</span>
+              </div>
+              <div class="split">
+                <div class="assignment-view">
+                  <div class="assignment-list">${renderAssignments(student)}</div>
+                </div>
+                <div class="assignment-view">
+                  ${renderAssignmentDetail(student)}
+                </div>
+              </div>
+            </section>
+
+            <section class="section ${currentSection === "chat" ? "active" : ""}" id="section-chat">
+              <div class="section-head">
+                <div>
+                  <h2>Chatbot du cours</h2>
+                  <p>Pose une question sur les notions, les méthodes ou les formules. Le bot répond à partir des fiches intégrées.</p>
+                </div>
+                <span class="topic-tag">Assistant local</span>
+              </div>
+              <div class="chat-box">
+                <div class="chat-suggestions">
+                  ${CHAT_SUGGESTIONS.map((item) => `<button class="suggestion-btn" onclick="seedQuestion(${JSON.stringify(item)})">${escapeHtml(item)}</button>`).join("")}
+                </div>
+                <div class="chat-log" id="chat-log">${renderChatLog()}</div>
+                <div class="chat-entry">
+                  <div>
+                    <label for="chat-input">Ta question</label>
+                    <textarea id="chat-input" rows="3" placeholder="Ex : comment savoir si une charge est vraiment fixe ?"></textarea>
+                  </div>
+                  <div style="display:flex; align-items:flex-end">
+                    <button class="btn-secondary" style="width:100%" onclick="submitChatQuestion()">Envoyer au chatbot</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section ${currentSection === "profile" ? "active" : ""}" id="section-profile">
+              <div class="section-head">
+                <div>
+                  <h2>Profil et lacunes</h2>
+                  <p>Ta progression est synthétisée par cours pour aider l'enseignant à t'envoyer les bons exercices.</p>
+                </div>
+                <span class="topic-tag">Suivi individualisé</span>
+              </div>
+              <div class="cards-grid">
+                <div class="card">
+                  <h3>Informations du compte</h3>
+                  <ul class="clean" style="margin-top:14px">
+                    <li>Nom : ${escapeHtml(student.name)}</li>
+                    <li>Identifiant : ${escapeHtml(student.email)}</li>
+                    <li>Compte créé le ${formatDate(student.createdAt)}</li>
+                    <li>Dernière connexion le ${formatDate(student.lastLoginAt)}</li>
+                    <li>Objectif quotidien : ${student.dailyGoalMinutes} minutes</li>
+                    <li>Temps compté aujourd'hui : ${todayMinutes(student.id)} minutes</li>
+                  </ul>
+                </div>
+                <div class="card">
+                  <h3>Sujets à renforcer</h3>
+                  ${renderWeaknessDetails(student.id)}
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      `;
+      syncCurrentExerciseFromState();
+    }
+
+    function renderNavButton(id, label) {
+      return `<button class="nav-btn ${currentSection === id ? "active" : ""}" onclick="setSection('${id}')">${label}</button>`;
+    }
+
+    function renderCourseCard(course) {
+      return `
+        <button class="card course-card ${selectedCourseId === course.id ? "active" : ""}" onclick="selectCourse('${course.id}')">
+          <span class="course-tag">${course.title}</span>
+          <h3>${course.shortTitle}</h3>
+          <p class="muted">${course.studentGoal}</p>
+          <span class="small-tag">${course.level}</span>
+        </button>
+      `;
+    }
+
+    function renderCourseDetail(courseId) {
+      const course = COURSE_LIBRARY.find((item) => item.id === courseId) || COURSE_LIBRARY[0];
+      const activeStep = diagramState[course.id] || 0;
+      const step = course.diagram?.steps?.[activeStep] || null;
+      return `
+        <span class="course-tag">${course.title}</span>
+        <h3 style="margin-top:12px">${course.shortTitle}</h3>
+        <p class="muted" style="margin-top:8px">${course.studentGoal}</p>
+        <div class="course-meta">
+          ${course.keywords.slice(0, 4).map((item) => `<span class="small-tag">${escapeHtml(item)}</span>`).join("")}
+        </div>
+        <div class="cards-grid">
+          <div class="card" style="padding:0; box-shadow:none; border:none; background:transparent">
+            <h3>Résumé</h3>
+            <ul class="clean" style="margin-top:14px">${course.summary.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+          </div>
+          <div class="card" style="padding:0; box-shadow:none; border:none; background:transparent">
+            <h3>Points d'attention</h3>
+            <ul class="clean" style="margin-top:14px">${course.watchouts.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+          </div>
+        </div>
+        ${course.notions?.length ? `
+          <h3 style="margin:20px 0 12px">Notions du cours a relier</h3>
+          <div class="course-path">
+            ${course.notions.map((item, index) => `<div class="path-node"><strong>Repere ${index + 1}</strong><div class="resource-note">${escapeHtml(item)}</div></div>`).join("")}
+          </div>
+        ` : ""}
+        <h3 style="margin:20px 0 12px">Fiche formules</h3>
+        <div class="formula-grid">
+          ${course.formulas.map((formula) => `
+            <div class="formula-item">
+              <strong>${escapeHtml(formula.label)}</strong>
+              <code class="formula">${escapeHtml(formula.formula)}</code>
+              <div class="muted">${escapeHtml(formula.tip)}</div>
+            </div>
+          `).join("")}
+        </div>
+        ${course.diagram ? `
+          <h3 style="margin:20px 0 12px">${course.diagram.title}</h3>
+          <div class="diagram-steps">
+            ${course.diagram.steps.map((item, index) => `<button class="diagram-step ${index === activeStep ? "active" : ""}" onclick="setDiagramStep('${course.id}', ${index})">${escapeHtml(item.label)} · ${escapeHtml(item.title)}</button>`).join("")}
+          </div>
+          ${step ? `<div class="diagram-panel"><strong>${escapeHtml(step.title)}</strong><p style="margin-top:8px">${escapeHtml(step.text)}</p><p class="muted" style="margin-top:10px">Effet : ${escapeHtml(step.effect)}</p></div>` : ""}
+        ` : ""}
+        ${course.videos?.length ? `
+          <h3 style="margin:20px 0 12px">Videos et supports utiles</h3>
+          <div class="media-list">
+            ${course.videos.map((video) => video.type === "embed"
+              ? `<div class="media-link"><strong>${escapeHtml(video.label)}</strong><iframe class="media-embed" src="${video.embedUrl}" title="${escapeHtml(video.label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${video.why ? `<div class="resource-note">${escapeHtml(video.why)}</div>` : ""}<div class="muted" style="margin-top:8px">${escapeHtml(video.url)}</div></div>`
+              : `<a class="media-link" href="${video.url}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(video.label)}</strong>${video.why ? `<div class="resource-note">${escapeHtml(video.why)}</div>` : ""}<div class="muted" style="margin-top:6px">${escapeHtml(video.url)}</div></a>`).join("")}
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function buildNextStepMessage(student) {
+      const assignments = studentAssignments(student);
+      const open = assignments.find((item) => item.status !== "done");
+      if (open) {
+        return "Tu as un devoir ciblé en attente sur " + open.topics.map(topicLabel).join(", ") + ". Commence par là pour travailler les notions où tu perds encore des points.";
+      }
+      const weakness = topicWeaknesses(student.id).find((item) => item.total > 0 && item.errorRate > 0.34);
+      if (weakness) {
+        return "Le cours à renforcer en priorité est " + topicLabel(weakness.topicId) + ". Ouvre la fiche puis génère un exercice avec ou sans notion complémentaire.";
+      }
+      return "Tu es dans une bonne dynamique. Tu peux revoir une fiche puis créer un exercice avec une notion complémentaire pour consolider.";
+    }
+
+    function renderWeaknessPreview(studentId) {
+      const weakness = topicWeaknesses(studentId).slice(0, 3).filter((item) => item.total > 0);
+      if (!weakness.length) {
+        return `<p class="muted" style="margin-top:12px">Pas encore assez de tentatives. Commence un premier exercice pour déclencher le suivi personnalisé.</p>`;
+      }
+      return `
+        <div class="weaknesses">
+          ${weakness.map((item) => `<span class="weakness-chip">${topicLabel(item.topicId)} · ${Math.round(item.errorRate * 100)}% d'erreurs</span>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderWeaknessDetails(studentId) {
+      const rows = topicWeaknesses(studentId);
+      return `
+        <div class="assignment-list" style="margin-top:14px">
+          ${rows.map((item) => `
+            <div class="assignment-row">
+              <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap">
+                <strong>${topicLabel(item.topicId)}</strong>
+                <span class="small-tag">${item.total} tentatives</span>
+              </div>
+              <div class="progress-bar"><span style="width:${Math.max(6, 100 - Math.round(item.errorRate * 100))}%"></span></div>
+              <div class="muted">${item.total ? Math.round(item.errorRate * 100) + "% d'erreurs observées" : "Aucune donnée pour l'instant"}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderCurrentExercise() {
+      if (!currentExerciseSet) {
+        return `<div class="empty">Aucun exercice généré pour le moment. Choisis un cours et lance une génération.</div>`;
+      }
+      return renderExerciseSet(currentExerciseSet, "self");
+    }
+
+    function renderExerciseSet(exerciseSet, source) {
+      return `
+        <div class="exercise-list">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap">
+              <div>
+                <span class="course-tag">${topicLabel(exerciseSet.topicId)}</span>
+                <h3 style="margin-top:10px">${escapeHtml(exerciseSet.title)}</h3>
+                <p class="muted" style="margin-top:8px">${escapeHtml(exerciseSet.context)}</p>
+              </div>
+              <div>
+                <span class="small-tag">${exerciseSet.extensionLabel}</span>
+              </div>
+            </div>
+          </div>
+          ${exerciseSet.questions.map((question, index) => renderQuestion(exerciseSet, question, index, source)).join("")}
+        </div>
+      `;
+    }
+
+    function renderQuestion(exerciseSet, question, index, source) {
+      const answerState = question.answerState || {};
+      const feedbackClass = answerState.checked ? (answerState.correct ? "ok" : "err") : "";
+      const feedbackText = answerState.checked ? answerState.message : "";
+      if (question.type === "choice") {
+        return `
+          <div class="exercise-question">
+            <h4>${index + 1}. ${escapeHtml(question.prompt)}</h4>
+            <div class="choice-group">
+              ${question.options.map((option, optionIndex) => {
+                let className = "choice-btn";
+                if (answerState.checked) {
+                  if (optionIndex === question.answer) className += " correct";
+                  else if (optionIndex === answerState.value && optionIndex !== question.answer) className += " wrong";
+                }
+                return `<button class="${className}" ${answerState.checked ? "disabled" : ""} onclick="checkChoiceAnswer('${exerciseSet.id}','${question.id}',${optionIndex},'${source}')">${escapeHtml(option)}</button>`;
+              }).join("")}
+            </div>
+            <div class="feedback ${feedbackClass} ${answerState.checked ? "show" : ""}">${escapeHtml(feedbackText)}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="exercise-question">
+          <h4>${index + 1}. ${escapeHtml(question.prompt)}</h4>
+          <div class="answer-row">
+            <input id="input-${question.id}" type="number" step="any" placeholder="Ta réponse" ${answerState.checked ? "disabled" : ""}>
+            <span class="small-tag">${escapeHtml(question.unit || "réponse")}</span>
+            <button class="btn-secondary" ${answerState.checked ? "disabled" : ""} onclick="checkNumericAnswer('${exerciseSet.id}','${question.id}','${source}')">Vérifier</button>
+          </div>
+          <div class="fine" style="margin-top:8px">${escapeHtml(question.hint || "")}</div>
+          <div class="feedback ${feedbackClass} ${answerState.checked ? "show" : ""}">${escapeHtml(feedbackText)}</div>
+        </div>
+      `;
+    }
+
+    function renderAssignments(student) {
+      const assignments = studentAssignments(student);
+      if (!assignments.length) {
+        return `<div class="empty">Aucun exercice envoyé pour l'instant. L'enseignant pourra t'en attribuer selon tes lacunes.</div>`;
+      }
+      return assignments.map((assignment) => {
+        const total = assignment.items.length;
+        const done = assignment.items.filter((item) => item.completed).length;
+        return `
+          <div class="assignment-row ${assignment.status === "done" ? "done" : ""}">
+            <div class="assignment-header">
+              <div style="flex:1 1 240px">
+                <h3>${escapeHtml(assignment.title)}</h3>
+                <p class="muted">Envoyé le ${formatDate(assignment.createdAt)} · ${assignment.topics.map(topicLabel).join(" · ")}</p>
+              </div>
+              <div>
+                <span class="small-tag">${done}/${total} exercices traités</span>
+              </div>
+            </div>
+            <div class="progress-bar"><span style="width:${Math.max(5, Math.round((done / total) * 100))}%"></span></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+              <button class="btn-secondary" onclick="openAssignment('${assignment.id}')">${assignment.status === "done" ? "Revoir" : "Ouvrir"}</button>
+              <button class="btn-ghost" onclick="setSection('courses')">Revoir les fiches</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAssignmentDetail(student) {
+      const assignments = studentAssignments(student);
+      const selected = assignments.find((item) => item.id === currentAssignmentExercise?.assignmentId) || assignments[0];
+      if (!selected) {
+        currentAssignmentExercise = null;
+        return `<div class="empty">Quand un devoir sera envoyé par le professeur, son détail apparaîtra ici.</div>`;
+      }
+      const activeItem = selected.items.find((item) => item.id === currentAssignmentExercise?.itemId) || selected.items[0];
+      currentAssignmentExercise = { assignmentId: selected.id, itemId: activeItem.id };
+      return `
+        <h3>${escapeHtml(selected.title)}</h3>
+        <p class="muted" style="margin-top:8px">Objectif : travailler ${selected.topics.map(topicLabel).join(", ")} en fonction des difficultés observées.</p>
+        <div class="assignment-list" style="margin:16px 0">
+          ${selected.items.map((item, index) => `
+            <button class="assignment-row" style="text-align:left" onclick="focusAssignmentItem('${selected.id}','${item.id}')">
+              <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+                <strong>Exercice ${index + 1} · ${topicLabel(item.topicId)}</strong>
+                <span class="small-tag">${item.completed ? "Terminé" : "À faire"}</span>
+              </div>
+              <div class="muted" style="margin-top:8px">${escapeHtml(item.title)}</div>
+            </button>
+          `).join("")}
+        </div>
+        ${renderExerciseSet(activeItem, "assignment")}
+      `;
+    }
+
+    function renderChatLog() {
+      const student = currentStudent();
+      const items = state.chatHistory.filter((entry) => entry.studentId === student.id);
+      if (!items.length) {
+        return `<div class="message bot"><strong>Cap Gestion</strong>Je suis prêt. Pose une question de méthode, de calcul ou de compréhension sur les 4 cours.</div>`;
+      }
+      return items.map((entry) => `
+        <div class="message ${entry.role === "user" ? "user" : "bot"}">
+          <strong>${entry.role === "user" ? "Toi" : "Cap Gestion"}</strong>
+          <div>${escapeHtml(entry.text).replace(/\n/g, "<br>")}</div>
+        </div>
+      `).join("");
+    }
+
+    function globalErrorStats() {
+      const attempts = state.attempts || [];
+      const totalErrors = attempts.filter((item) => !item.correct).length;
+      const topicMap = {};
+      const tagMap = {};
+      attempts.forEach((attempt) => {
+        if (!topicMap[attempt.topicId]) topicMap[attempt.topicId] = { total: 0, errors: 0 };
+        topicMap[attempt.topicId].total += 1;
+        if (!attempt.correct) topicMap[attempt.topicId].errors += 1;
+        const tag = attempt.questionTag || "Notion diverse";
+        if (!tagMap[tag]) tagMap[tag] = { total: 0, errors: 0 };
+        tagMap[tag].total += 1;
+        if (!attempt.correct) tagMap[tag].errors += 1;
+      });
+      const hardestTopic = Object.entries(topicMap).sort((a, b) => (b[1].errors / Math.max(1, b[1].total)) - (a[1].errors / Math.max(1, a[1].total)))[0];
+      const hardestTag = Object.entries(tagMap).sort((a, b) => b[1].errors - a[1].errors)[0];
+      return {
+        totalErrors,
+        hardestTopic,
+        hardestTag,
+        topicMap,
+        tagMap,
+        totalAttempts: attempts.length
+      };
+    }
+
+    function courseRecoveryTip(topicId) {
+      const course = COURSE_LIBRARY.find((item) => item.id === topicId);
+      if (!course) return "Reprendre la fiche de cours puis refaire un exercice simple.";
+      return `${course.summary[0]} Point d'appui prioritaire : ${course.watchouts[0]}`;
+    }
+
+    function buildErrorRecommendations(stats) {
+      const topicEntries = Object.entries(stats.topicMap)
+        .filter(([, values]) => values.total > 0)
+        .sort((a, b) => (b[1].errors / Math.max(1, b[1].total)) - (a[1].errors / Math.max(1, a[1].total)))
+        .slice(0, 3);
+      if (!topicEntries.length) {
+        return [`Dès les premières tentatives, cette zone proposera les priorites de reprise a partir des erreurs reelles de la classe.`];
+      }
+      return topicEntries.map(([topicId, values], index) => {
+        const rate = Math.round((values.errors / Math.max(1, values.total)) * 100);
+        return `${index + 1}. ${topicLabel(topicId)} : ${rate}% d'erreurs. Action conseillee : ${courseRecoveryTip(topicId)}`;
+      });
+    }
+
+    function renderErrorHeatRows(entries, labelBuilder) {
+      if (!entries.length) return `<div class="empty">Aucune erreur enregistree pour l'instant.</div>`;
+      return entries.map(([key, values]) => {
+        const ratio = Math.round((values.errors / Math.max(1, values.total)) * 100);
+        return `
+          <div class="heat-row">
+            <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap">
+              <strong>${labelBuilder(key)}</strong>
+              <span class="small-tag">${values.errors} erreurs / ${values.total}</span>
+            </div>
+            <div class="heat-bar"><span style="width:${Math.max(8, ratio)}%"></span></div>
+            <div class="resource-note">${ratio}% d'erreurs observees</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function classDailyGoalSummary() {
+      const students = Object.values(state.students);
+      const totalStudents = students.length;
+      const metGoal = students.filter((student) => todayMinutes(student.id) >= student.dailyGoalMinutes).length;
+      const behind = students
+        .map((student) => ({
+          name: student.name,
+          missing: Math.max(0, student.dailyGoalMinutes - todayMinutes(student.id)),
+          goal: student.dailyGoalMinutes
+        }))
+        .filter((item) => item.missing > 0)
+        .sort((a, b) => b.missing - a.missing)
+        .slice(0, 3);
+      return { totalStudents, metGoal, behind };
+    }
+
+    function renderGlobalErrorBoard() {
+      const stats = globalErrorStats();
+      const byTopic = Object.entries(stats.topicMap).sort((a, b) => b[1].errors - a[1].errors).slice(0, 4);
+      const byTag = Object.entries(stats.tagMap).sort((a, b) => b[1].errors - a[1].errors).slice(0, 4);
+      const daily = classDailyGoalSummary();
+      const recommendations = buildErrorRecommendations(stats);
+      return `
+        <div class="error-board">
+          <div class="card">
+            <div class="stat-label">Erreurs globales</div>
+            <div class="stat-value">${stats.totalErrors}</div>
+            <div class="muted" style="margin-top:8px">Total cumulé des réponses fausses enregistrées.</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Cours le plus fragile</div>
+            <div class="stat-value" style="font-size:1.3rem">${stats.hardestTopic ? topicLabel(stats.hardestTopic[0]) : "—"}</div>
+            <div class="muted" style="margin-top:8px">${stats.hardestTopic ? Math.round((stats.hardestTopic[1].errors / Math.max(1, stats.hardestTopic[1].total)) * 100) + "% d'erreurs" : "Pas encore assez de donnees"}</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Notion la plus ratee</div>
+            <div class="stat-value" style="font-size:1.3rem">${stats.hardestTag ? escapeHtml(stats.hardestTag[0]) : "—"}</div>
+            <div class="muted" style="margin-top:8px">${stats.hardestTag ? stats.hardestTag[1].errors + " erreurs" : "Pas encore assez de donnees"}</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Objectifs du jour atteints</div>
+            <div class="stat-value">${daily.metGoal}/${daily.totalStudents || 0}</div>
+            <div class="muted" style="margin-top:8px">Suivi du minimum quotidien modifiable pour chaque eleve.</div>
+          </div>
+          <div class="assignment-view" style="grid-column: span 2;">
+            <h3>Erreurs par cours</h3>
+            <div class="heat-list">
+              ${renderErrorHeatRows(byTopic, (topicId) => topicLabel(topicId))}
+            </div>
+          </div>
+          <div class="assignment-view">
+            <h3>Notions a reprendre</h3>
+            <div class="heat-list">
+              ${renderErrorHeatRows(byTag, (tag) => escapeHtml(tag))}
+            </div>
+          </div>
+        </div>
+        <div class="insight-grid">
+          <div class="insight-card">
+            <h3>Lecture pedagogique cause -> effet</h3>
+            <div class="priority-list">
+              ${recommendations.map((item) => `<div class="priority-item">${escapeHtml(item)}</div>`).join("")}
+            </div>
+          </div>
+          <div class="insight-card">
+            <h3>Eleves sous l'objectif minimum aujourd'hui</h3>
+            <div class="priority-list">
+              ${daily.behind.length ? daily.behind.map((item) => `<div class="priority-item"><strong>${escapeHtml(item.name)}</strong><div class="resource-note">Il manque ${item.missing} min pour atteindre l'objectif de ${item.goal} min.</div></div>`).join("") : `<div class="priority-item">Tous les eleves suivis ont atteint leur minimum quotidien pour aujourd'hui.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfessorShell() {
+      const shell = document.getElementById("prof-shell");
+      if (!state.session.prof) {
+        shell.classList.remove("show");
+        shell.innerHTML = "";
+        return;
+      }
+      const students = Object.values(state.students).sort((a, b) => {
+        const aSummary = studentSummary(a.id);
+        const bSummary = studentSummary(b.id);
+        return bSummary.total - aSummary.total;
+      });
+      if (!selectedStudentId && students[0]) selectedStudentId = students[0].id;
+      const selected = students.find((student) => student.id === selectedStudentId) || students[0] || null;
+      shell.classList.add("show");
+      shell.innerHTML = `
+        <div class="prof-head">
+          <div>
+            <span class="course-tag">Tableau professeur</span>
+            <h2 style="margin-top:10px">Interface prof : erreurs globales, reprise du cours et objectifs quotidiens</h2>
+            <p class="muted" style="margin-top:8px">L'espace prof transforme les erreurs observees en priorites de reprise, reste centre sur le cours et permet de regler un minimum de travail par eleve.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <button class="btn-ghost" onclick="exportBackupData()">Sauvegarde JSON</button>
+            <button class="btn-ghost" onclick="openBackupImport()">Importer une sauvegarde</button>
+            <button class="btn-ghost" onclick="exportProfessorData()">Exporter les données</button>
+            <button class="btn-danger" onclick="closeProfessorShell()">Fermer</button>
+          </div>
+        </div>
+        ${renderGlobalErrorBoard()}
+        <div class="split">
+          <div class="assignment-view">
+            <div class="prof-toolbar" style="margin-bottom:14px">
+              <div class="notice">Code actuel : <strong>${PROF_CODE}</strong>. Tu pourras facilement le changer directement dans le fichier si besoin.</div>
+              <div class="notice">Stockage : <strong>${persistenceLabel}</strong>${persistenceMode === "firebase" ? " · les comptes se synchronisent entre appareils." : " · sans configuration Firebase, les comptes restent locaux a chaque appareil."}</div>
+            </div>
+            <div class="student-list">
+              ${students.length ? students.map((student) => renderProfessorStudentRow(student, selected?.id)).join("") : `<div class="empty">Aucun compte étudiant enregistré pour l'instant.</div>`}
+            </div>
+          </div>
+          <div class="assignment-view">
+            ${selected ? renderProfessorStudentDetail(selected) : `<div class="empty">Sélectionne un étudiant pour voir ses lacunes et lui envoyer des exercices.</div>`}
+          </div>
+        </div>
+      `;
+      if (selected) injectProfessorGoalEditor(selected);
+    }
+
+    function injectProfessorGoalEditor(student) {
+      const panels = document.querySelectorAll("#prof-shell .assignment-view");
+      if (panels.length < 2) return;
+      const target = panels[1];
+      if (!target) return;
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.marginTop = "18px";
+      card.innerHTML = `
+        <h3>Objectif minimal de travail quotidien</h3>
+        <p class="muted" style="margin-top:8px">Tu peux definir un minimum de temps de travail par jour pour cet eleve et l'ajuster quand son rythme change.</p>
+        <div class="prof-toolbar" style="margin-top:14px">
+          <div>
+            <label for="daily-goal">Minimum quotidien (minutes)</label>
+            <input id="daily-goal" type="number" min="5" step="5" value="${student.dailyGoalMinutes}">
+          </div>
+          <div>
+            <button class="btn-secondary" style="width:100%" onclick="updateDailyGoal('${student.id}')">Enregistrer l'objectif</button>
+          </div>
+        </div>
+      `;
+      const firstCard = target.querySelector(".card");
+      if (firstCard) target.insertBefore(card, firstCard);
+      else target.prepend(card);
+    }
+
+    function renderProfessorStudentRow(student, activeId) {
+      ensureStudentDefaults(student);
+      const summary = studentSummary(student.id);
+      const weaknesses = topicWeaknesses(student.id).filter((item) => item.total > 0).slice(0, 2);
+      return `
+        <button class="student-row" style="text-align:left; ${student.id === activeId ? "border-color: var(--brand);" : ""}" onclick="selectProfessorStudent('${student.id}')">
+          <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+            <strong>${escapeHtml(student.name)}</strong>
+            <span class="small-tag">${summary.completion}% de réussite</span>
+          </div>
+          <div class="muted" style="margin-top:6px">${escapeHtml(student.email)} · ${summary.total} tentatives</div>
+          <div class="weaknesses">
+            ${weaknesses.length ? weaknesses.map((item) => `<span class="weakness-chip">${topicLabel(item.topicId)} · ${Math.round(item.errorRate * 100)}%</span>`).join("") : `<span class="small-tag">Pas encore de lacunes détectées</span>`}
+          </div>
+        </button>
+      `;
+    }
+
+    function renderProfessorStudentDetail(student) {
+      const summary = studentSummary(student.id);
+      const weaknesses = topicWeaknesses(student.id);
+      const autoTopics = weaknesses.filter((item) => item.total > 0 && item.errorRate > 0.24).slice(0, 2);
+      return `
+        <h3>${escapeHtml(student.name)}</h3>
+        <p class="muted" style="margin-top:8px">Compte créé le ${formatDate(student.createdAt)} · dernière connexion ${formatDate(student.lastLoginAt)}</p>
+        <div class="stats-grid" style="margin-top:16px">
+          <div class="card"><div class="stat-label">Réponses correctes</div><div class="stat-value">${summary.correct}</div></div>
+          <div class="card"><div class="stat-label">Tentatives</div><div class="stat-value">${summary.total}</div></div>
+          <div class="card"><div class="stat-label">Réussite</div><div class="stat-value">${summary.completion}%</div></div>
+          <div class="card"><div class="stat-label">Objectif / jour</div><div class="stat-value">${student.dailyGoalMinutes} min</div><div class="muted" style="margin-top:8px">${todayMinutes(student.id)} min aujourd'hui</div></div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>Lacunes observées</h3>
+          <div class="assignment-list" style="margin-top:14px">
+            ${weaknesses.map((item) => `
+              <div class="assignment-row">
+                <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap">
+                  <strong>${topicLabel(item.topicId)}</strong>
+                  <span class="small-tag">${item.total} essais</span>
+                </div>
+                <div class="progress-bar"><span style="width:${Math.max(5, 100 - Math.round(item.errorRate * 100))}%"></span></div>
+                <div class="muted">${item.total ? Math.round(item.errorRate * 100) + "% d'erreurs" : "Aucune donnée"}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>Envoyer une liste d'exercices</h3>
+          <p class="muted" style="margin-top:8px">Les exercices proposes restent maintenant alignes sur le cours : reprise des notions fragiles, angles de methode et comparaison de scenarios vus en classe.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px">
+            <button class="btn-secondary" onclick="assignAutomaticPlan('${student.id}')">Assigner automatiquement</button>
+            <button class="btn-ghost" onclick="prefillWeakestTopic('${student.id}')">Prendre la plus grosse lacune</button>
+          </div>
+          <div class="stack" style="margin-top:16px">
+            <div>
+              <label for="prof-topic">Cours ciblé</label>
+              <select id="prof-topic">${COURSE_LIBRARY.map((course) => `<option value="${course.id}" ${autoTopics[0]?.topicId === course.id ? "selected" : ""}>${course.shortTitle}</option>`).join("")}</select>
+            </div>
+            <div>
+              <label for="prof-extension">Angle de reprise du cours</label>
+              <select id="prof-extension">${EXTENSION_NOTIONS.map((item) => `<option value="${item.id}">${item.label}</option>`).join("")}</select>
+            </div>
+            <div>
+              <label for="prof-count">Nombre d'exercices</label>
+              <select id="prof-count">
+                <option value="2">2 exercices</option>
+                <option value="3" selected>3 exercices</option>
+                <option value="4">4 exercices</option>
+              </select>
+            </div>
+            <button class="btn" onclick="assignCustomPlan('${student.id}')">Envoyer au profil</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setAuthTab(tab) {
+      currentAuthTab = tab;
+      render();
+    }
+
+    function setSection(sectionId) {
+      currentSection = sectionId;
+      render();
+    }
+
+    function selectCourse(courseId) {
+      selectedCourseId = courseId;
+      render();
+    }
+
+    function setDiagramStep(courseId, index) {
+      diagramState[courseId] = index;
+      render();
+    }
+
+    async function registerStudent() {
+      const name = document.getElementById("register-name")?.value.trim();
+      const email = document.getElementById("register-email")?.value.trim().toLowerCase();
+      const password = document.getElementById("register-password")?.value || "";
+      const errorEl = document.getElementById("register-error");
+      const successEl = document.getElementById("register-success");
+      errorEl.textContent = "";
+      successEl.textContent = "";
+      if (!name || !email || password.length < 4) {
+        errorEl.textContent = "Renseigne un nom, un identifiant et un mot de passe d'au moins 4 caractères.";
+        return;
+      }
+      const exists = Object.values(state.students).some((student) => student.email.toLowerCase() === email);
+      if (exists) {
+        errorEl.textContent = "Un compte existe déjà avec cet identifiant.";
+        return;
+      }
+      const now = Date.now();
+      const studentId = uid("student");
+      const passwordHash = await hashText(password);
+      state.students[studentId] = {
+        id: studentId,
+        name,
+        email,
+        passwordHash,
+        createdAt: now,
+        lastLoginAt: now,
+        dailyGoalMinutes: 20,
+        assignments: [],
+        notes: {}
+      };
+      state.session = { role: "student", studentId, prof: false };
+      saveState();
+      successEl.textContent = "Compte créé. Connexion en cours...";
+      render();
+    }
+
+    async function loginStudent() {
+      const email = document.getElementById("login-email")?.value.trim().toLowerCase();
+      const password = document.getElementById("login-password")?.value || "";
+      const errorEl = document.getElementById("login-error");
+      errorEl.textContent = "";
+      const student = Object.values(state.students).find((item) => item.email.toLowerCase() === email);
+      if (!student) {
+        errorEl.textContent = "Aucun compte trouvé avec cet identifiant.";
+        return;
+      }
+      const passwordHash = await hashText(password);
+      if (student.passwordHash !== passwordHash) {
+        errorEl.textContent = "Mot de passe incorrect.";
+        return;
+      }
+      student.lastLoginAt = Date.now();
+      state.session = { role: "student", studentId: student.id, prof: false };
+      saveState();
+      render();
+    }
+
+    function logoutStudent() {
+      state.session = { role: "guest", studentId: null, prof: false };
+      currentExerciseSet = null;
+      currentAssignmentExercise = null;
+      saveState();
+      render();
+    }
+
+    function openProfessorLogin() {
+      document.getElementById("prof-login-overlay").classList.add("show");
+      document.getElementById("prof-code-input").value = "";
+      document.getElementById("prof-login-error").textContent = "";
+    }
+
+    function closeProfessorLogin() {
+      document.getElementById("prof-login-overlay").classList.remove("show");
+    }
+
+    function confirmProfessorLogin() {
+      const code = document.getElementById("prof-code-input").value;
+      if (code !== PROF_CODE) {
+        document.getElementById("prof-login-error").textContent = "Code incorrect.";
+        return;
+      }
+      state.session.prof = true;
+      saveState();
+      closeProfessorLogin();
+      render();
+    }
+
+    function closeProfessorShell() {
+      state.session.prof = false;
+      saveState();
+      render();
+    }
+
+    function selectProfessorStudent(studentId) {
+      selectedStudentId = studentId;
+      renderProfessorShell();
+    }
+
+    function prefillWeakestTopic(studentId) {
+      const weakness = topicWeaknesses(studentId).find((item) => item.total > 0);
+      if (!weakness) return;
+      const select = document.getElementById("prof-topic");
+      if (select) select.value = weakness.topicId;
+    }
+
+    function updateDailyGoal(studentId) {
+      const student = state.students[studentId];
+      if (!student) return;
+      const input = document.getElementById("daily-goal");
+      const value = Math.max(5, parseInt(input?.value || student.dailyGoalMinutes, 10) || student.dailyGoalMinutes);
+      student.dailyGoalMinutes = value;
+      saveState();
+      renderProfessorShell();
+      render();
+    }
+
+    function createSelfExercise() {
+      const topicId = document.getElementById("exercise-topic")?.value || COURSE_LIBRARY[0].id;
+      const extensionId = document.getElementById("exercise-extension")?.value || "none";
+      currentExerciseSet = buildExerciseSet(topicId, extensionId, "self");
+      const student = currentStudent();
+      if (student) {
+        state.selfExercises[student.id] = currentExerciseSet;
+        saveState();
+      }
+      render();
+      const root = document.getElementById("self-exercise-root");
+      if (root) root.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function syncCurrentExerciseFromState() {
+      const student = currentStudent();
+      if (!student) return;
+      currentExerciseSet = state.selfExercises[student.id] || currentExerciseSet;
+    }
+
+    function buildExerciseSet(topicId, extensionId, source) {
+      const extension = EXTENSION_NOTIONS.find((item) => item.id === extensionId) || EXTENSION_NOTIONS[0];
+      const titlePrefix = source === "assignment" ? "Parcours ciblé" : "Exercice généré";
+      let result;
+      if (topicId === "charges") result = buildChargesExercise(extension);
+      else if (topicId === "mscv") result = buildMSCVExercise(extension);
+      else if (topicId === "seuil") result = buildSeuilExercise(extension);
+      else result = buildDecisionExercise(extension);
+      result.id = uid("exercise");
+      result.topicId = topicId;
+      result.extensionId = extension.id;
+      result.extensionLabel = extension.label;
+      result.title = titlePrefix + " · " + result.title;
+      return result;
+    }
+
+    function buildChargesExercise(extension) {
+      const rent = randomInt(1200, 2600);
+      const insurance = randomInt(120, 320);
+      const materials = randomInt(14, 28);
+      const packages = randomInt(2, 6);
+      const quantity = randomInt(140, 320);
+      const variablePerUnit = materials + packages;
+      const fixedTotal = rent + insurance;
+      const variableTotal = variablePerUnit * quantity;
+      const extensionLine = extension.id === "mixed" ? "Le cas introduit aussi des charges mixtes a discuter avant le calcul." :
+        extension.id === "rate" ? "Le classement doit preparer une lecture fiable de la marge et de son taux." :
+        extension.id === "relevant" ? "L'idee est de reperer les charges vraiment utiles a une decision." :
+        "L'objectif est surtout de maitriser le classement des charges.";
+      return {
+        title: "Classement des charges",
+        context: `Un atelier vend des objets artisanaux. Loyer mensuel ${rent} €, assurance ${insurance} €, matières ${materials} € par unité, emballages ${packages} € par unité, production du mois ${quantity} unités. ${extensionLine}`,
+        questions: [
+          {
+            id: uid("q"),
+            type: "choice",
+            questionTag: "Classement fixe / variable",
+            prompt: "Le loyer mensuel doit être classé comme...",
+            options: ["Charge variable", "Charge fixe", "Charge mixte", "Charge exceptionnelle"],
+            answer: 1,
+            explanation: "Le loyer ne varie pas directement avec le nombre d'unités produites à court terme."
+          },
+          {
+            id: uid("q"),
+            type: "number",
+            questionTag: "Calcul des charges variables",
+            prompt: "Calcule le total des charges variables du mois.",
+            answer: variableTotal,
+            tolerance: 1,
+            unit: "€",
+            hint: "Additionne les coûts variables unitaires puis multiplie par la quantité produite."
+          },
+          {
+            id: uid("q"),
+            type: "number",
+            questionTag: "Calcul des charges fixes",
+            prompt: "Calcule le total des charges fixes du mois.",
+            answer: fixedTotal,
+            tolerance: 1,
+            unit: "€",
+            hint: "Seules les charges indépendantes du volume doivent être gardées ici."
+          }
+        ]
+      };
+    }
+
+    function buildMSCVExercise(extension) {
+      const ca = randomInt(42000, 78000);
+      const variableRate = randomInt(36, 58) / 100;
+      const cv = Math.round(ca * variableRate);
+      const fixed = randomInt(9000, 18000);
+      const mscv = ca - cv;
+      const rate = round((mscv / ca) * 100, 1);
+      const result = mscv - fixed;
+      const extensionLine = extension.id === "rate" ? "Le cas insiste sur le lien entre MSCV, taux de MSCV et interpretation." :
+        extension.id === "quantity" ? "Le calcul prepare aussi un passage vers une lecture en unites." :
+        extension.id === "scenario" ? "Le responsable veut comparer deux niveaux d'activite avec la meme logique de MSCV." :
+        "Le cas reste centre sur le compte de resultat differentiel.";
+      return {
+        title: "MSCV et résultat",
+        context: `Une entreprise réalise un chiffre d'affaires de ${formatNumber(ca)} €. Les charges variables représentent ${formatNumber(cv)} € et les charges fixes ${formatNumber(fixed)} €. ${extensionLine}`,
+        questions: [
+          {
+            id: uid("q"),
+            type: "number",
+            questionTag: "Calcul de MSCV",
+            prompt: "Calcule la marge sur couts variables.",
+            answer: mscv,
+            tolerance: 1,
+            unit: "€",
+            hint: "MSCV = chiffre d'affaires - charges variables."
+          },
+          {
+            id: uid("q"),
+            type: "number",
+            questionTag: "Calcul du taux de MSCV",
+            prompt: "Calcule le taux de MSCV.",
+            answer: rate,
+            tolerance: 0.2,
+            unit: "%",
+            hint: "Taux MSCV = MSCV / chiffre d'affaires x 100."
+          },
+          {
+            id: uid("q"),
+            type: "number",
+            questionTag: "Calcul du resultat",
+            prompt: "Determine le resultat.",
+            answer: result,
+            tolerance: 1,
+            unit: "€",
+            hint: "Résultat = MSCV - charges fixes."
+          }
+        ]
+      };
+    }
+
+    function buildSeuilExercise(extension) {
+      const fixed = randomInt(15000, 26000);
+      const taux = randomInt(28, 46) / 100;
+      const annualCa = randomInt(88000, 160000);
+      const sr = Math.round(fixed / taux);
+      const pm = round((sr / annualCa) * 360, 1);
+      const extensionLine = extension.id === "quantity" ? "On prolonge le cas par une lecture du seuil en quantite." :
+        extension.id === "rate" ? "Le cas insiste sur le role exact du taux de MSCV dans le calcul." :
+        extension.id === "scenario" ? "Une comparaison de deux hypotheses de ventes complete l'exercice." :
+        "L'objectif principal est de reperer quand l'entreprise couvre ses charges fixes.";
+      return {
+        title: "Seuil de rentabilité",
+        context: `Les charges fixes sont de ${formatNumber(fixed)} €, le taux de MSCV est de ${Math.round(taux * 100)} % et le chiffre d'affaires annuel prévisionnel de ${formatNumber(annualCa)} €. ${extensionLine}`,
+        questions: [
+          {
+            id: uid("q"),
+            type: "number",
+            questionTag: "Calcul du seuil de rentabilite",
+            prompt: "Calcule le seuil de rentabilite en euros.",
+            answer: sr,
+            tolerance: 2,
+            unit: "€",
+            hint: "SR = charges fixes / taux de MSCV."
+          },
+          {
+            id: uid("q"),
+            type: "number",
+            questionTag: "Calcul du point mort",
+            prompt: "Calcule le point mort en jours sur une base de 360 jours.",
+            answer: pm,
+            tolerance: 0.5,
+            unit: "jours",
+            hint: "Point mort = (SR / CA annuel) x 360."
+          },
+          {
+            id: uid("q"),
+            type: "choice",
+            questionTag: "Effet du taux de MSCV",
+            prompt: "Si le taux de MSCV augmente, le seuil de rentabilite...",
+            options: ["Augmente", "Reste toujours identique", "Diminue", "Devient impossible à calculer"],
+            answer: 2,
+            explanation: "À charges fixes constantes, un meilleur taux de MSCV réduit le chiffre d'affaires nécessaire pour atteindre l'équilibre."
+          }
+        ]
+      };
+    }
+
+    function buildDecisionExercise(extension) {
+      const currentResult = randomInt(6000, 12000);
+      const optionA = currentResult + randomInt(1200, 3800);
+      const optionB = currentResult + randomInt(800, 4200);
+      const better = optionA > optionB ? 0 : 1;
+      const gain = Math.max(optionA, optionB) - currentResult;
+      const extensionLine = extension.id === "scenario" ? "Deux options sont comparees avec la meme methode de calcul." :
+        extension.id === "relevant" ? "Le cas force a isoler uniquement les couts pertinents pour decider." :
+        extension.id === "rate" ? "La comparaison passe aussi par l'effet sur la marge et son niveau relatif." :
+        "Le cas vise a comparer deux decisions possibles sur base de resultat.";
+      return {
+        title: "Choix entre scénarios",
+        context: `Une entreprise obtient aujourd'hui un résultat de ${formatNumber(currentResult)} €. Le scénario A porterait le résultat à ${formatNumber(optionA)} € et le scénario B à ${formatNumber(optionB)} €. ${extensionLine}`,
+        questions: [
+          {
+            id: uid("q"),
+            type: "choice",
+            questionTag: "Comparaison de scenarios",
+            prompt: "Quel scenario ameliore le plus le resultat ?",
+            options: ["Scénario A", "Scénario B", "Ils sont équivalents", "Impossible à dire"],
+            answer: better,
+            explanation: "On choisit ici le scénario qui amène le résultat final le plus élevé."
+          },
+          {
+            id: uid("q"),
+            type: "number",
+            questionTag: "Calcul du gain incremental",
+            prompt: "Calcule le gain incremental du meilleur scenario par rapport a la situation actuelle.",
+            answer: gain,
+            tolerance: 1,
+            unit: "€",
+            hint: "Gain = meilleur résultat - résultat actuel."
+          },
+          {
+            id: uid("q"),
+            type: "choice",
+            questionTag: "Couts pertinents",
+            prompt: "Quel type de cout doit etre retenu en priorite pour decider ?",
+            options: ["Les coûts déjà passés", "Les coûts pertinents qui changent selon l'option", "Tous les coûts historiques sans distinction", "Seulement le chiffre d'affaires"],
+            answer: 1,
+            explanation: "La décision doit être fondée sur les coûts pertinents, c'est-à-dire ceux qui diffèrent entre les scénarios."
+          }
+        ]
+      };
+    }
+
+    function checkChoiceAnswer(exerciseId, questionId, selectedIndex, source) {
+      const exerciseSet = getExerciseBySource(exerciseId, source);
+      const question = exerciseSet?.questions.find((item) => item.id === questionId);
+      if (!question || question.answerState?.checked) return;
+      const correct = selectedIndex === question.answer;
+      question.answerState = {
+        checked: true,
+        correct,
+        value: selectedIndex,
+        message: correct ? "Bonne réponse. " + question.explanation : "Réponse attendue : " + question.options[question.answer] + ". " + question.explanation
+      };
+      registerAttempt(exerciseSet.topicId, question, correct);
+      markAssignmentProgress(exerciseId, source);
+      saveState();
+      render();
+    }
+
+    function checkNumericAnswer(exerciseId, questionId, source) {
+      const exerciseSet = getExerciseBySource(exerciseId, source);
+      const question = exerciseSet?.questions.find((item) => item.id === questionId);
+      const input = document.getElementById("input-" + questionId);
+      if (!question || question.answerState?.checked || !input) return;
+      const value = parseFloat(input.value);
+      const correct = !Number.isNaN(value) && Math.abs(value - question.answer) <= question.tolerance;
+      question.answerState = {
+        checked: true,
+        correct,
+        value,
+        message: correct ? "Exact. La méthode est correcte." : "Réponse attendue : " + formatNumber(question.answer) + " " + (question.unit || "") + "."
+      };
+      registerAttempt(exerciseSet.topicId, question, correct);
+      markAssignmentProgress(exerciseId, source);
+      saveState();
+      render();
+    }
+
+    function getExerciseBySource(exerciseId, source) {
+      const student = currentStudent();
+      if (!student) return null;
+      if (source === "self") {
+        if (currentExerciseSet?.id === exerciseId) return currentExerciseSet;
+        if (state.selfExercises[student.id]?.id === exerciseId) return state.selfExercises[student.id];
+      }
+      const assignment = studentAssignments(student).find((item) => item.id === currentAssignmentExercise?.assignmentId);
+      if (!assignment) return null;
+      return assignment.items.find((item) => item.id === currentAssignmentExercise.itemId);
+    }
+
+    function markAssignmentProgress(exerciseId, source) {
+      if (source !== "assignment") return;
+      const student = currentStudent();
+      const assignment = studentAssignments(student).find((item) => item.id === currentAssignmentExercise?.assignmentId);
+      const item = assignment?.items.find((entry) => entry.id === currentAssignmentExercise.itemId);
+      if (!item) return;
+      item.completed = item.questions.every((question) => question.answerState?.checked);
+      assignment.status = assignment.items.every((entry) => entry.completed) ? "done" : "in_progress";
+    }
+
+    function registerAttempt(topicId, question, correct) {
+      const student = currentStudent();
+      if (!student) return;
+      state.attempts.push({
+        id: uid("attempt"),
+        studentId: student.id,
+        studentName: student.name,
+        topicId,
+        questionId: question.id,
+        questionTag: question.questionTag || question.prompt || "Notion diverse",
+        questionPrompt: question.prompt || "",
+        correct,
+        createdAt: Date.now()
+      });
+    }
+
+    function openAssignment(assignmentId) {
+      const student = currentStudent();
+      const assignment = studentAssignments(student).find((item) => item.id === assignmentId);
+      if (!assignment) return;
+      currentSection = "assignments";
+      currentAssignmentExercise = { assignmentId, itemId: assignment.items[0].id };
+      render();
+    }
+
+    function focusAssignmentItem(assignmentId, itemId) {
+      currentAssignmentExercise = { assignmentId, itemId };
+      render();
+    }
+
+    function assignAutomaticPlan(studentId) {
+      const student = state.students[studentId];
+      if (!student) return;
+      const weaknesses = topicWeaknesses(studentId).filter((item) => item.total > 0).slice(0, 2);
+      const topics = weaknesses.length ? weaknesses.map((item) => item.topicId) : [COURSE_LIBRARY[0].id];
+      const items = topics.flatMap((topicId, index) => [
+        buildAssignmentExercise(topicId, index === 0 ? "none" : "scenario"),
+        buildAssignmentExercise(topicId, "none")
+      ]);
+      const assignment = {
+        id: uid("assignment"),
+        studentId,
+        title: "Plan ciblé sur tes lacunes",
+        topics,
+        createdAt: Date.now(),
+        status: "new",
+        items
+      };
+      student.assignments.unshift(assignment);
+      saveState();
+      renderProfessorShell();
+    }
+
+    function assignCustomPlan(studentId) {
+      const student = state.students[studentId];
+      if (!student) return;
+      const topicId = document.getElementById("prof-topic")?.value || COURSE_LIBRARY[0].id;
+      const extensionId = document.getElementById("prof-extension")?.value || "none";
+      const count = parseInt(document.getElementById("prof-count")?.value || "3", 10);
+      const items = Array.from({ length: count }, (_, index) => buildAssignmentExercise(topicId, index % 2 === 0 ? extensionId : "none"));
+      const assignment = {
+        id: uid("assignment"),
+        studentId,
+        title: "Liste d'exercices ciblée · " + topicLabel(topicId),
+        topics: [topicId],
+        createdAt: Date.now(),
+        status: "new",
+        items
+      };
+      student.assignments.unshift(assignment);
+      saveState();
+      renderProfessorShell();
+    }
+
+    function buildAssignmentExercise(topicId, extensionId) {
+      const built = buildExerciseSet(topicId, extensionId, "assignment");
+      return {
+        ...built,
+        id: uid("assignmentItem"),
+        completed: false
+      };
+    }
+
+    function seedQuestion(text) {
+      const input = document.getElementById("chat-input");
+      if (input) {
+        input.value = text;
+        input.focus();
+      }
+    }
+
+    function submitChatQuestion() {
+      const input = document.getElementById("chat-input");
+      if (!input) return;
+      const question = input.value.trim();
+      if (!question) return;
+      const student = currentStudent();
+      const answer = answerCourseQuestion(question);
+      state.chatHistory.push({ id: uid("msg"), studentId: student.id, role: "user", text: question, createdAt: Date.now() });
+      state.chatHistory.push({ id: uid("msg"), studentId: student.id, role: "bot", text: answer, createdAt: Date.now() });
+      input.value = "";
+      saveState();
+      render();
+      const log = document.getElementById("chat-log");
+      if (log) log.scrollTop = log.scrollHeight;
+    }
+
+    function answerCourseQuestion(question) {
+      const normalized = normalize(question);
+      const faqMatch = findFaqMatch(normalized);
+      if (faqMatch) return faqMatch;
+      const ranked = COURSE_LIBRARY
+        .map((course) => ({ course, score: scoreCourse(normalized, course) }))
+        .sort((a, b) => b.score - a.score);
+      const best = ranked[0]?.course || COURSE_LIBRARY[0];
+      const formulas = best.formulas.slice(0, 2).map((item) => item.label + " : " + item.formula).join("\n");
+      return [
+        `Je rattache ta question au cours "${best.shortTitle}".`,
+        best.summary[0],
+        best.summary[1],
+        `Repère de méthode : ${best.watchouts[0]}`,
+        `Formules utiles :\n${formulas}`,
+        `Si tu veux, ouvre la fiche "${best.shortTitle}" puis crée un exercice dessus pour vérifier que la méthode tient vraiment.`
+      ].join("\n\n");
+    }
+
+    function findFaqMatch(normalizedQuestion) {
+      for (const course of COURSE_LIBRARY) {
+        for (const item of course.faq) {
+          const allMatch = item.keywords.every((keyword) => normalizedQuestion.includes(normalize(keyword)));
+          if (allMatch) {
+            return `Je rattache ta question au cours "${course.shortTitle}".\n\n${item.answer}\n\nPense aussi à la formule ou au réflexe central du cours : ${course.formulas[0].formula}.`;
+          }
+        }
+      }
+      if (normalizedQuestion.includes("bonjour") || normalizedQuestion.includes("salut")) {
+        return "Je suis là. Demande-moi une explication, une formule, une méthode de calcul ou une comparaison entre deux notions du cours.";
+      }
+      return null;
+    }
+
+    function scoreCourse(normalizedQuestion, course) {
+      return course.keywords.reduce((score, keyword) => score + (normalizedQuestion.includes(normalize(keyword)) ? 2 : 0), 0)
+        + course.shortTitle.toLowerCase().split(" ").reduce((score, token) => score + (normalizedQuestion.includes(token) ? 1 : 0), 0);
+    }
+
+    function normalize(text) {
+      return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function exportProfessorData() {
+      const rows = [["Etudiant", "Email", "Cours", "Question", "Correct", "Date"]];
+      state.attempts.forEach((attempt) => {
+        const student = state.students[attempt.studentId];
+        rows.push([
+          student?.name || attempt.studentName,
+          student?.email || "",
+          topicLabel(attempt.topicId),
+          attempt.questionId,
+          attempt.correct ? "Oui" : "Non",
+          new Date(attempt.createdAt).toLocaleString("fr-FR")
+        ]);
+      });
+      const csv = rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cap-gestion-profils.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function round(value, decimals) {
+      const factor = 10 ** decimals;
+      return Math.round(value * factor) / factor;
+    }
+
+    function formatNumber(value) {
+      return Number(value).toLocaleString("fr-FR");
+    }
+
+    function formatDate(value) {
+      if (!value) return "—";
+      return new Date(value).toLocaleString("fr-FR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    window.setAuthTab = setAuthTab;
+    window.loginStudent = loginStudent;
+    window.registerStudent = registerStudent;
+    window.setSection = setSection;
+    window.selectCourse = selectCourse;
+    window.setDiagramStep = setDiagramStep;
+    window.createSelfExercise = createSelfExercise;
+    window.checkChoiceAnswer = checkChoiceAnswer;
+    window.checkNumericAnswer = checkNumericAnswer;
+    window.openAssignment = openAssignment;
+    window.focusAssignmentItem = focusAssignmentItem;
+    window.seedQuestion = seedQuestion;
+    window.submitChatQuestion = submitChatQuestion;
+    window.selectProfessorStudent = selectProfessorStudent;
+    window.assignAutomaticPlan = assignAutomaticPlan;
+    window.assignCustomPlan = assignCustomPlan;
+    window.prefillWeakestTopic = prefillWeakestTopic;
+    window.updateDailyGoal = updateDailyGoal;
+    window.exportProfessorData = exportProfessorData;
+    window.exportBackupData = exportBackupData;
+    window.openBackupImport = openBackupImport;
+
+    document.getElementById("logout-btn").addEventListener("click", logoutStudent);
+    document.getElementById("prof-open-btn").addEventListener("click", openProfessorLogin);
+    document.getElementById("close-prof-login").addEventListener("click", closeProfessorLogin);
+    document.getElementById("confirm-prof-login").addEventListener("click", confirmProfessorLogin);
+    document.getElementById("prof-code-input").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") confirmProfessorLogin();
+    });
+    document.getElementById("backup-import-input").addEventListener("change", importBackupData);
+    document.getElementById("install-btn").addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      renderHeader();
+    });
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      renderHeader();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      renderHeader();
+    });
+    ["click", "keydown", "touchstart"].forEach((eventName) => {
+      window.addEventListener(eventName, () => {
+        lastInteractionAt = Date.now();
+      }, { passive: true });
+    });
+    window.setInterval(() => {
+      if (!state.session.studentId) return;
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastInteractionAt > 120000) return;
+      addStudyMinute();
+      render();
+    }, 60000);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    render();
+    initializeFirebasePersistence();
+  </script>
+</body>
+</html>
